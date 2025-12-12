@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JS Image Classification AI + Contact Form</title>
+    <!-- Load ml5.js library -->
+    <script src="https://unpkg.com/ml5@latest/dist/ml5.min.js"></script>
+
+    <style>
+        #contactForm {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #aaa;
+            width: 300px;
+            display: none;
+            border-radius: 8px;
+        }
+        input {
+            width: 95%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+        button {
+            padding: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        #outputData {
+            margin-top: 15px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Image Classifier using ml5.js & MobileNet</h1>
+
+    <img id="myImage" 
+         src="https://www.oxaam.com/articles/wp-content/uploads/2025/02/top-ai-tools-productivity-2025.webp" 
+         alt="A random image" 
+         width="350">
+
+    <p>Classification Result: <strong id="result">Loading...</strong></p>
+
+    <!-- Clickable Button -->
+    <button onclick="openContactForm()">Add Contact Details</button>
+
+    <!-- Contact Form (Hidden initially) -->
+    <div id="contactForm">
+        <h3>Enter Contact Details</h3>
+        <input type="text" id="name" placeholder="Enter Name" required>
+        <input type="text" id="mobile" placeholder="Enter Mobile No." required>
+        <input type="text" id="location" placeholder="Enter Location" required>
+        <button onclick="submitContact()">Submit</button>
+    </div>
+
+    <!-- Show result -->
+    <p id="outputData"></p>
+
+    <script>
+        // ---------- Image Classification ----------
+        const classifier = ml5.imageClassifier('MobileNet', modelLoaded);
+        const image = document.getElementById('myImage');
+        const resultElement = document.getElementById('result');
+
+        function modelLoaded() {
+            resultElement.textContent = "Model loaded. Classifying image...";
+            classifier.classify(image, gotResult);
+        }
+
+        function gotResult(error, results) {
+            if (error) {
+                console.error(error);
+                resultElement.textContent = "Error during classification.";
+            } else {
+                const topResult = results[0];
+                resultElement.textContent = `It looks like "${topResult.label}" (${Math.floor(topResult.confidence * 100)}% confidence)`;
+            }
+        }
+
+        // ---------- Contact Form Functions ----------
+        function openContactForm() {
+            document.getElementById('contactForm').style.display = "block";
+        }
+
+        function submitContact() {
+            const name = document.getElementById('name').value;
+            const mobile = document.getElementById('mobile').value;
+            const location = document.getElementById('location').value;
+
+            if (!name || !mobile || !location) {
+                alert("Please fill all fields!");
+                return;
+            }
+
+            document.getElementById('outputData').textContent =
+                `Saved: Name = ${name}, Mobile = ${mobile}, Location = ${location}`;
+
+            alert("Contact details submitted successfully!");
+        }
+    </script>
+
+</body>
+</html>
